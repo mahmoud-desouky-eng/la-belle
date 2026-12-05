@@ -80,6 +80,9 @@
     }
     if (!body) return;
 
+    const title = $('.cart__title');
+    if (title) title.textContent = count ? 'السلة · ' + count : 'السلة';
+
     if (!cart.length) {
       body.innerHTML = '<div class="cart-empty"><p>السلة فاضية لسه.</p><a class="btn btn--ghost" href="index.html#products" style="width:auto">اتفرج على المجموعة</a></div>';
       foot.hidden = true;
@@ -90,7 +93,7 @@
       const opts = Object.keys(it.opts || {}).map(function (k) { return esc(k) + ': ' + esc(it.opts[k]); }).join(' · ');
       const price = it.price == null
         ? '<span class="ci__price ci__price--ask">السعر عند الطلب</span>'
-        : '<span class="ci__price">' + money(it.price) + '</span>';
+        : '<span class="ci__price">' + money(it.price * it.qty) + (it.qty > 1 ? ' <small>(' + money(it.price) + ' × ' + it.qty + ')</small>' : '') + '</span>';
       return '' +
         '<div class="ci" data-i="' + i + '">' +
           '<div class="ci__img" data-img="' + i + '"></div>' +
@@ -123,6 +126,8 @@
     const total = priced.reduce(function (n, it) { return n + it.price * it.qty; }, 0);
     const hasAsk = cart.length !== priced.length;
     $('#cartTotal').textContent = priced.length ? money(total) : 'يتأكد على واتساب';
+    const sendLabel = $('#sendLabel');
+    if (sendLabel) sendLabel.textContent = hasAsk ? 'ابعت الطلب واسأل عن السعر' : 'ابعت الطلب على واتساب';
     foot.hidden = false;
     const note = $('.cart__note');
     if (note) {
@@ -157,6 +162,18 @@
 
     const send = $('#sendOrder');
     if (send) send.addEventListener('click', sendOrder);
+    const clear = $('#cartClear');
+    if (clear) clear.addEventListener('click', function () {
+      if (!clear.classList.contains('is-armed')) {
+        clear.classList.add('is-armed');
+        clear.textContent = 'متأكد؟';
+        setTimeout(function () { clear.classList.remove('is-armed'); clear.textContent = 'امسح السلة'; }, 3000);
+        return;
+      }
+      cart = [];
+      persist();
+      paintCart();
+    });
   }
 
   function orderText() {
@@ -263,7 +280,7 @@
       '<div class="pdp__info">' +
         '<p class="crumbs" style="padding:0 0 10px"><a href="index.html#products">' + esc(window.LaBelle.catLabel(p.cat)) + '</a></p>' +
         '<h1 class="pdp__title">' + esc(p.name) + '</h1>' +
-        '<div class="pdp__price' + (p.price == null ? ' pdp__price--ask' : '') + '">' + (p.price == null ? 'السعر عند الطلب — ابعتلنا على واتساب' : money(p.price)) + '</div>' +
+        '<div class="pdp__price' + (p.price == null ? ' pdp__price--ask' : '') + '">' + (p.price == null ? 'السعر عند الطلب · <a id="priceAsk" target="_blank" rel="noopener">اسأل عنه على واتساب</a>' : money(p.price)) + '</div>' +
         '<p class="pdp__desc">' + esc(p.desc) + '</p>' +
         '<hr class="rule">' +
         opts.map(function (o, oi) {
@@ -337,7 +354,10 @@
 
     const ask = $('#askBtn');
     const askMsg = 'مرحبًا La Belle 🌿\nعندي سؤال على: ' + p.name + '\n' + location.href.split('?')[0] + '?id=' + encodeURIComponent(p.id);
-    ask.href = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(askMsg);
+    const askUrl = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(askMsg);
+    ask.href = askUrl;
+    const priceAsk = $('#priceAsk');
+    if (priceAsk) priceAsk.href = askUrl;
   }
 
   /* ---------- boot ---------- */
