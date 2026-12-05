@@ -8,7 +8,7 @@ window.LA_BELLE = {
   /* Filled in with the Firebase web app config. While it is null the store runs on the
      built-in catalogue and the admin page works in preview mode only. */
   firebase: {
-    "apiKey": "AIzaSyB3Gpn1wZOncg-8yC1UGqA3xYUuyPKxU0",
+    "apiKey": "AIzaSyB3Gpn1w0ZOncg-8yC1UGqA3xYUuyPKxU0",
     "authDomain": "la-belle-64871.firebaseapp.com",
     "projectId": "la-belle-64871",
     "storageBucket": "la-belle-64871.firebasestorage.app",
