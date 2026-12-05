@@ -1,1 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Belle — لابيل | اكسسوارات مختارة</title>
+<meta name="description" content="لابيل — اكسسوارات وقطع مختارة. اتفرج على المنتجات، ضيف اللي يعجبك للسلة، وابعت طلبك على واتساب.">
+<meta name="theme-color" content="#faf6ef">
+<meta property="og:title" content="La Belle — لابيل">
+<meta property="og:description" content="اكسسوارات مختارة. اطلب على واتساب.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="ring-2.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@300;400;500;600&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ring-2.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a href="index.html" class="brand" aria-label="لابيل">
+      <span class="brand__en">La Belle</span>
+      <span class="brand__ar">لابيل</span>
+    </a>
+    <button class="head-btn" id="cartOpen" aria-label="السلة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+      </svg>
+      <span>السلة</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="hero__eyebrow">New Collection</p>
+        <h1 class="hero__title">قطع صغيرة،<br><em>تفاصيل تفضل معاك</em></h1>
+        <p class="hero__lead">خواتم، حلق، عقود ودلايات مختارة قطعة قطعة. اتفرج على اللي يعجبك، ضيفه للسلة، وابعت طلبك على واتساب في دقيقة.</p>
+        <a class="btn btn--gold" href="#products" style="max-width:260px">اتفرج على المجموعة</a>
+      </div>
+      <div class="hero__media">
+        <img src="ring-2.jpg" alt="طقم خواتم ذهبي بحجر على بكرة كريمي مع زهور مجففة" fetchpriority="high">
+        <div class="hero__note">طقم الخواتم — من أول المجموعة</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="products">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="section__title">المجموعة</h2>
+        <span class="section__hint" id="countHint"></span>
+      </div>
+      <div class="cats" id="cats" role="tablist" aria-label="الأقسام"></div>
+      <div class="grid" id="grid">
+        <div class="card"><div class="card__media skeleton"></div></div>
+        <div class="card"><div class="card__media skeleton"></div></div>
+        <div class="card"><div class="card__media skeleton"></div></div>
+        <div class="card"><div class="card__media skeleton"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <hr class="rule">
+      <div class="section__head" style="margin-top:34px"><h2 class="section__title">الطلب بيتم إزاي</h2></div>
+      <div class="foot__grid" style="gap:26px">
+        <div>
+          <p style="margin:0 0 4px;font-size:13px;color:var(--gold);letter-spacing:.14em">01</p>
+          <p style="margin:0;font-size:14.5px">اختار القطعة والمقاس أو اللون اللي تحبه.</p>
+        </div>
+        <div>
+          <p style="margin:0 0 4px;font-size:13px;color:var(--gold);letter-spacing:.14em">02</p>
+          <p style="margin:0;font-size:14.5px">ضيفها للسلة، وحدد الكمية.</p>
+        </div>
+        <div>
+          <p style="margin:0 0 4px;font-size:13px;color:var(--gold);letter-spacing:.14em">03</p>
+          <p style="margin:0;font-size:14.5px">ابعت الطلب على واتساب، ونتفق معاك على الباقي.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <p class="foot__brand">La Belle</p>
+        <p>اكسسوارات مختارة. الطلب عبر واتساب.</p>
+      </div>
+      <div class="foot__links">
+        <a href="#" id="footWa">واتساب</a>
+        <a href="index.html#products">المجموعة</a>
+        <a href="admin.html" rel="nofollow">إدارة المتجر</a>
+      </div>
+    </div>
+    <div class="foot__legal">
+      <span>كل الأسعار بالجنيه المصري.</span>
+      <span>© <span id="year"></span> La Belle</span>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="cart" id="cart" aria-label="سلة الطلبات" aria-hidden="true">
+  <div class="cart__head">
+    <h2 class="cart__title">السلة</h2>
+    <button class="cart__close" id="cartClose" aria-label="إغلاق">&times;</button>
+  </div>
+  <div class="cart__body" id="cartBody"></div>
+  <div class="cart__foot" id="cartFoot" hidden>
+    <div class="cart__total"><span>الإجمالي</span><strong id="cartTotal">0 ج.م</strong></div>
+    <button class="btn btn--wa" id="sendOrder">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.1-.3 0-.5l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.7 2.7 4.2 3.7 2 .8 2.5.7 2.9.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.4-.3Z"/></svg>
+      ابعت الطلب على واتساب
+    </button>
+    <p class="cart__note">الطلب يوصلنا على واتساب مع القطع والكميات. مفيش دفع أونلاين على الموقع.</p>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
