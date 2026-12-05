@@ -241,6 +241,10 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     $$('.fade-up').forEach(function (el) { io.observe(el); });
+    // safety net: never leave content invisible if the observer cannot fire
+    setTimeout(function () {
+      $$('.fade-up:not(.is-in)').forEach(function (el) { el.classList.add('is-in'); });
+    }, 1200);
   }
 
   /* ---------- product page ---------- */
