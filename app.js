@@ -1,1 +1,376 @@
+/* La Belle — storefront behaviour: catalogue rendering, cart, WhatsApp order. */
+(function () {
+  const CFG = window.LA_BELLE;
+  const Store = window.LaBelle.Store;
+  const CART_KEY = 'labelle_cart_v1';
 
+  const $ = function (s, r) { return (r || document).querySelector(s); };
+  const $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function money(n) {
+    return new Intl.NumberFormat('en-US').format(n) + ' ' + CFG.currency;
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function priceHtml(p) {
+    return p.price == null
+      ? '<span class="card__price card__price--ask">السعر عند الطلب</span>'
+      : '<span class="card__price">' + money(p.price) + '</span>';
+  }
+
+  /* ---------- toast ---------- */
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-on'); }, 2400);
+  }
+
+  /* ---------- cart state ---------- */
+  let cart = loadCart();
+  function loadCart() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) { return []; }
+  }
+  function persist() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {}
+  }
+  function keyOf(it) { return it.id + '|' + JSON.stringify(it.opts || {}); }
+  function cartCount() { return cart.reduce(function (n, it) { return n + it.qty; }, 0); }
+
+  function addToCart(item) {
+    const k = keyOf(item);
+    const found = cart.find(function (x) { return keyOf(x) === k; });
+    if (found) found.qty += item.qty; else cart.push(item);
+    persist();
+    paintCart();
+    toast('اتضافت للسلة');
+  }
+
+  /* ---------- cart drawer ---------- */
+  function openCart() {
+    $('#cart').classList.add('is-open');
+    $('#scrim').classList.add('is-open');
+    $('#cart').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCart() {
+    $('#cart').classList.remove('is-open');
+    $('#scrim').classList.remove('is-open');
+    $('#cart').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function paintCart() {
+    const body = $('#cartBody');
+    const foot = $('#cartFoot');
+    const count = cartCount();
+    const badge = $('#cartCount');
+    if (badge) {
+      badge.textContent = count;
+      badge.classList.toggle('is-on', count > 0);
+    }
+    if (!body) return;
+
+    if (!cart.length) {
+      body.innerHTML = '<div class="cart-empty"><p>السلة فاضية لسه.</p><a class="btn btn--ghost" href="index.html#products" style="width:auto">اتفرج على المجموعة</a></div>';
+      foot.hidden = true;
+      return;
+    }
+
+    body.innerHTML = cart.map(function (it, i) {
+      const opts = Object.keys(it.opts || {}).map(function (k) { return esc(k) + ': ' + esc(it.opts[k]); }).join(' · ');
+      const price = it.price == null
+        ? '<span class="ci__price ci__price--ask">السعر عند الطلب</span>'
+        : '<span class="ci__price">' + money(it.price) + '</span>';
+      return '' +
+        '<div class="ci" data-i="' + i + '">' +
+          '<div class="ci__img" data-img="' + i + '"></div>' +
+          '<div>' +
+            '<p class="ci__name">' + esc(it.name) + '</p>' +
+            (opts ? '<div class="ci__opt">' + opts + '</div>' : '') +
+            '<div class="ci__row">' +
+              '<div class="ci__qty">' +
+                '<button data-act="minus" data-i="' + i + '" aria-label="تقليل">&minus;</button>' +
+                '<span>' + it.qty + '</span>' +
+                '<button data-act="plus" data-i="' + i + '" aria-label="زيادة">+</button>' +
+              '</div>' +
+              price +
+            '</div>' +
+            '<button class="ci__rm" data-act="rm" data-i="' + i + '">شيل من السلة</button>' +
+          '</div>' +
+        '</div>';
+    }).join('');
+
+    // photos (they may be stored in Firestore for admin-added products)
+    cart.forEach(function (it, i) {
+      const slot = body.querySelector('[data-img="' + i + '"]');
+      if (!slot) return;
+      Store.resolvePhoto(it.photo).then(function (src) {
+        if (src) slot.innerHTML = '<img class="ci__img" src="' + src + '" alt="">';
+      });
+    });
+
+    const priced = cart.filter(function (it) { return it.price != null; });
+    const total = priced.reduce(function (n, it) { return n + it.price * it.qty; }, 0);
+    const hasAsk = cart.length !== priced.length;
+    $('#cartTotal').textContent = priced.length ? money(total) : 'يتأكد على واتساب';
+    foot.hidden = false;
+    const note = $('.cart__note');
+    if (note) {
+      note.textContent = hasAsk
+        ? 'الإجمالي للقطع المسعّرة بس. القطع اللي سعرها «عند الطلب» بنأكد سعرها معاك على واتساب. مفيش دفع أونلاين.'
+        : 'الطلب يوصلنا على واتساب مع القطع والكميات. مفيش دفع أونلاين على الموقع.';
+    }
+  }
+
+  function bindCart() {
+    const body = $('#cartBody');
+    if (body) {
+      body.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const i = Number(btn.getAttribute('data-i'));
+        const act = btn.getAttribute('data-act');
+        if (act === 'plus') cart[i].qty += 1;
+        if (act === 'minus') { cart[i].qty -= 1; if (cart[i].qty < 1) cart.splice(i, 1); }
+        if (act === 'rm') cart.splice(i, 1);
+        persist();
+        paintCart();
+      });
+    }
+    const open = $('#cartOpen');
+    if (open) open.addEventListener('click', openCart);
+    const close = $('#cartClose');
+    if (close) close.addEventListener('click', closeCart);
+    const scrim = $('#scrim');
+    if (scrim) scrim.addEventListener('click', closeCart);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCart(); });
+
+    const send = $('#sendOrder');
+    if (send) send.addEventListener('click', sendOrder);
+  }
+
+  function orderText() {
+    const lines = ['مرحبًا La Belle 🌿', 'عايز أطلب من الموقع:', ''];
+    cart.forEach(function (it, i) {
+      lines.push((i + 1) + '. ' + it.name);
+      const opts = it.opts || {};
+      Object.keys(opts).forEach(function (k) { lines.push('   ' + k + ': ' + opts[k]); });
+      lines.push('   الكمية: ' + it.qty + (it.price == null ? ' — السعر عند الطلب' : ' × ' + money(it.price)));
+    });
+    const priced = cart.filter(function (it) { return it.price != null; });
+    if (priced.length) {
+      const total = priced.reduce(function (n, it) { return n + it.price * it.qty; }, 0);
+      lines.push('');
+      lines.push('الإجمالي: ' + money(total) + (priced.length !== cart.length ? ' (بدون القطع اللي سعرها عند الطلب)' : ''));
+    }
+    return lines.join('\n');
+  }
+
+  function sendOrder() {
+    if (!cart.length) return;
+    const url = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(orderText());
+    window.open(url, '_blank');
+  }
+
+  /* ---------- storefront ---------- */
+  let all = [];
+  let activeCat = 'all';
+
+  function cardHtml(p, thumb) {
+    const img = thumb
+      ? '<img src="' + esc(thumb) + '" alt="' + esc(p.name) + '" loading="lazy">'
+      : '<img alt="' + esc(p.name) + '" loading="lazy">';
+    return '' +
+      '<a class="card fade-up" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
+        '<div class="card__media">' + img + '</div>' +
+        '<h3 class="card__name">' + esc(p.name) + '</h3>' +
+        priceHtml(p) +
+      '</a>';
+  }
+
+  async function paintGrid() {
+    const grid = $('#grid');
+    const list = activeCat === 'all' ? all : all.filter(function (p) { return p.cat === activeCat; });
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">مفيش قطع في القسم ده دلوقتي.</div>';
+      return;
+    }
+    // resolve any Firestore-stored photos first
+    const thumbs = await Promise.all(list.map(function (p) { return Store.photoOf(p); }));
+    grid.innerHTML = list.map(function (p, i) { return cardHtml(p, thumbs[i]); }).join('');
+    observeFade();
+  }
+
+  function paintCats() {
+    const box = $('#cats');
+    if (!box) return;
+    const items = [{ key: 'all', ar: 'الكل' }].concat(window.LaBelle.CATEGORIES);
+    box.innerHTML = items.map(function (c) {
+      const on = c.key === activeCat ? ' is-active' : '';
+      return '<button class="chip' + on + '" data-cat="' + c.key + '" role="tab">' + esc(c.ar) + '</button>';
+    }).join('');
+    box.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-cat]');
+      if (!b) return;
+      activeCat = b.getAttribute('data-cat');
+      $$('.chip', box).forEach(function (c) { c.classList.toggle('is-active', c === b); });
+      paintGrid();
+    });
+  }
+
+  let io;
+  function observeFade() {
+    if (!('IntersectionObserver' in window)) {
+      $$('.fade-up').forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    if (io) io.disconnect();
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    $$('.fade-up').forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- product page ---------- */
+  function paintPdp(p) {
+    const root = $('#pdp');
+    const photos = (p.photos || []).slice();
+    const opts = p.options || [];
+    let chosen = {};
+    let qty = 1;
+
+    root.innerHTML = '' +
+      '<div class="gallery">' +
+        '<div class="gallery__main"><img id="pdpImg" alt="' + esc(p.name) + '"></div>' +
+        (photos.length > 1 ? '<div class="gallery__thumbs" id="thumbs"></div>' : '') +
+      '</div>' +
+      '<div class="pdp__info">' +
+        '<p class="crumbs" style="padding:0 0 10px"><a href="index.html#products">' + esc(window.LaBelle.catLabel(p.cat)) + '</a></p>' +
+        '<h1 class="pdp__title">' + esc(p.name) + '</h1>' +
+        '<div class="pdp__price' + (p.price == null ? ' pdp__price--ask' : '') + '">' + (p.price == null ? 'السعر عند الطلب — ابعتلنا على واتساب' : money(p.price)) + '</div>' +
+        '<p class="pdp__desc">' + esc(p.desc) + '</p>' +
+        '<hr class="rule">' +
+        opts.map(function (o, oi) {
+          return '<div class="opt" data-opt="' + oi + '">' +
+            '<div class="opt__label">' + esc(o.label) + '</div>' +
+            '<div class="opt__values">' + (o.values || []).map(function (v) {
+              return '<button class="opt__btn" data-val="' + esc(v) + '">' + esc(v) + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') +
+        '<div class="opt"><div class="opt__label">الكمية</div>' +
+          '<div class="qty"><button id="qMinus" aria-label="تقليل">&minus;</button><span id="qVal">1</span><button id="qPlus" aria-label="زيادة">+</button></div>' +
+        '</div>' +
+        '<div class="pdp__actions">' +
+          '<button class="btn btn--gold" id="addBtn">ضيف للسلة</button>' +
+          '<a class="btn btn--ghost" id="askBtn" target="_blank" rel="noopener">اسأل على واتساب</a>' +
+        '</div>' +
+        '<div class="pdp__meta">' +
+          '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>التوصيل والدفع بيتفقوا عليه على واتساب.</span></div>' +
+          '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span>منتج أصلي من مجموعة La Belle.</span></div>' +
+        '</div>' +
+      '</div>';
+
+    // photos
+    const main = $('#pdpImg');
+    Store.resolvePhoto(photos[0]).then(function (src) { if (src) main.src = src; });
+    if (photos.length > 1) {
+      const thumbs = $('#thumbs');
+      photos.forEach(function (ref, i) {
+        const b = document.createElement('button');
+        b.className = 'gallery__thumb' + (i === 0 ? ' is-active' : '');
+        thumbs.appendChild(b);
+        Store.resolvePhoto(ref).then(function (src) {
+          if (src) b.innerHTML = '<img src="' + src + '" alt="صورة ' + (i + 1) + '">';
+        });
+        b.addEventListener('click', function () {
+          Store.resolvePhoto(ref).then(function (src) { if (src) main.src = src; });
+          $$('.gallery__thumb', thumbs).forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        });
+      });
+    }
+
+    // options
+    $$('.opt[data-opt]', root).forEach(function (box) {
+      box.addEventListener('click', function (e) {
+        const b = e.target.closest('[data-val]');
+        if (!b) return;
+        const oi = Number(box.getAttribute('data-opt'));
+        chosen[opts[oi].label] = b.getAttribute('data-val');
+        $$('.opt__btn', box).forEach(function (x) { x.classList.toggle('is-active', x === b); });
+      });
+    });
+
+    // quantity
+    const qVal = $('#qVal');
+    $('#qMinus').addEventListener('click', function () { qty = Math.max(1, qty - 1); qVal.textContent = qty; });
+    $('#qPlus').addEventListener('click', function () { qty += 1; qVal.textContent = qty; });
+
+    $('#addBtn').addEventListener('click', function () {
+      const missing = opts.filter(function (o) { return !chosen[o.label]; });
+      if (missing.length) { toast('اختار ' + missing[0].label + ' الأول'); return; }
+      addToCart({
+        id: p.id,
+        name: p.name,
+        price: p.price,
+        photo: photos[0] || '',
+        opts: chosen,
+        qty: qty
+      });
+      openCart();
+    });
+
+    const ask = $('#askBtn');
+    const askMsg = 'مرحبًا La Belle 🌿\nعندي سؤال على: ' + p.name + '\n' + location.href.split('?')[0] + '?id=' + encodeURIComponent(p.id);
+    ask.href = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(askMsg);
+  }
+
+  /* ---------- boot ---------- */
+  async function boot() {
+    const y = $('#year');
+    if (y) y.textContent = new Date().getFullYear();
+    const wa = $('#footWa');
+    if (wa) wa.href = 'https://wa.me/' + CFG.whatsapp;
+
+    bindCart();
+    paintCart();
+    if (location.hash === '#cart') openCart();
+
+    const pdpRoot = $('#pdp');
+    const grid = $('#grid');
+
+    all = await Store.load();
+
+    if (grid) {
+      const hint = $('#countHint');
+      if (hint) hint.textContent = all.length + ' قطعة';
+      paintCats();
+      paintGrid();
+    }
+
+    if (pdpRoot) {
+      const id = new URLSearchParams(location.search).get('id');
+      const p = all.find(function (x) { return x.id === id; });
+      if (!p) {
+        pdpRoot.innerHTML = '<div class="empty" style="grid-column:1/-1">القطعة دي مش موجودة أو اتشالت.<br><br><a class="btn btn--ghost" href="index.html#products" style="width:auto">ارجع للمجموعة</a></div>';
+        return;
+      }
+      document.title = p.name + ' — La Belle';
+      paintPdp(p);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
