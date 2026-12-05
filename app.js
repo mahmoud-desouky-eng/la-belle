@@ -225,7 +225,12 @@
     // resolve any Firestore-stored photos first
     const thumbs = await Promise.all(list.map(function (p) { return Store.photoOf(p); }));
     grid.innerHTML = list.map(function (p, i) { return cardHtml(p, thumbs[i]); }).join('');
-    observeFade();
+    requestAnimationFrame(function () {
+      $$('.card.fade-up', grid).forEach(function (el, i) {
+        el.style.transitionDelay = Math.min(i, 7) * 45 + 'ms';
+        el.classList.add('is-in');
+      });
+    });
   }
 
   function paintCats() {
@@ -373,25 +378,43 @@
 
     const pdpRoot = $('#pdp');
     const grid = $('#grid');
+    const wantedId = new URLSearchParams(location.search).get('id');
+    let paintedId = null;
 
-    all = await Store.load();
-
+    // first paint from the catalogue that ships with the site: no waiting on the network
+    all = Store.seed.slice();
     if (grid) {
       const hint = $('#countHint');
       if (hint) hint.textContent = all.length + ' قطعة';
       paintCats();
       paintGrid();
     }
+    if (pdpRoot) {
+      const first = all.find(function (x) { return x.id === wantedId; });
+      if (first) { paintPdp(first); paintedId = first.id; }
+    }
+
+    // then the live copy from Firestore
+    const fresh = await Store.load();
+    if (Store.source === 'firestore') {
+      all = fresh;
+      if (grid) {
+        const hint = $('#countHint');
+        if (hint) hint.textContent = all.length + ' قطعة';
+        paintGrid();
+      }
+    }
 
     if (pdpRoot) {
-      const id = new URLSearchParams(location.search).get('id');
-      const p = all.find(function (x) { return x.id === id; });
+      const p = all.find(function (x) { return x.id === wantedId; });
       if (!p) {
-        pdpRoot.innerHTML = '<div class="empty" style="grid-column:1/-1">القطعة دي مش موجودة أو اتشالت.<br><br><a class="btn btn--ghost" href="index.html#products" style="width:auto">ارجع للمجموعة</a></div>';
+        if (!paintedId) pdpRoot.innerHTML = '<div class="empty" style="grid-column:1/-1">القطعة دي مش موجودة أو اتشالت.<br><br><a class="btn btn--ghost" href="index.html#products" style="width:auto">ارجع للمجموعة</a></div>';
         return;
       }
-      document.title = p.name + ' — La Belle';
-      paintPdp(p);
+      if (p.id !== paintedId) {
+        document.title = p.name + ' — La Belle';
+        paintPdp(p);
+      }
     }
   }
 
