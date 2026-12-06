@@ -550,6 +550,11 @@
           (p.price == null ? 'السعر عند الطلب · <a id="priceAsk" target="_blank" rel="noopener">اسأل عنه على واتساب</a>' : money(p.price)) +
         '</div>' +
         '<p class="pdp__desc">' + esc(p.desc) + '</p>' +
+        '<div class="pdp__trust">' +
+          '<div class="trust__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg><span>التوصيل مجاني</span></div>' +
+          '<div class="trust__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg><span>الدفع عند الاستلام</span></div>' +
+          '<div class="trust__item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>معاينة قبل الدفع</span></div>' +
+        '</div>' +
         ((p.specs || []).length ? '<div class="pdp__specs">' + p.specs.map(function (x) { return '<span class="spec">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
         opts.map(function (o, oi) {
           return '<div class="opt" data-opt="' + oi + '">' +
@@ -645,7 +650,10 @@
 
     // bottom tab bar
     const tabCart = $('#tabCart');
-    if (tabCart) tabCart.addEventListener('click', openCart);
+    if (tabCart) tabCart.addEventListener('click', function () {
+      if ($('#cart')) openCart();
+      else window.location.href = 'index.html#cart';
+    });
     const tabWish = $('#tabWish');
     if (tabWish && !$('#grid')) tabWish.addEventListener('click', function () { window.location.href = 'index.html#products'; });
     else if (tabWish) tabWish.addEventListener('click', function () {
@@ -743,7 +751,10 @@
 
     // bottom tab bar
     const tabCart = $('#tabCart');
-    if (tabCart) tabCart.addEventListener('click', openCart);
+    if (tabCart) tabCart.addEventListener('click', function () {
+      if ($('#cart')) openCart();
+      else window.location.href = 'index.html#cart';
+    });
     const tabWish = $('#tabWish');
     if (tabWish && !$('#grid')) tabWish.addEventListener('click', function () { window.location.href = 'index.html#products'; });
     else if (tabWish) tabWish.addEventListener('click', function () {
