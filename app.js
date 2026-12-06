@@ -454,7 +454,7 @@
         '<div class="card__media">' +
           '<a class="card__pic" href="product.html?id=' + encodeURIComponent(p.id) + '" aria-label="' + esc(p.name) + '">' + img + '</a>' +
           '<button class="card__wish" type="button" data-wish="' + esc(p.id) + '" aria-pressed="false" aria-label="حطها في المفضلة">' + heartSvg(false) + '</button>' +
-          (videoOf(p) ? '<video class="card__video" muted loop playsinline preload="none" data-src="' + esc(videoOf(p).src) + '" aria-hidden="true" tabindex="-1"></video>' +
+          (videoOf(p) ? '<video class="card__video" muted loop playsinline preload="none" data-src="' + esc(videoOf(p).card || videoOf(p).src) + '" aria-hidden="true" tabindex="-1"></video>' +
             '<button class="card__play" type="button" aria-label="شغّل فيديو ' + esc(p.name) + '">' + playSvg() + '</button>' : '') +
           ctl +
         '</div>' +
