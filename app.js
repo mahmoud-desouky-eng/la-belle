@@ -431,16 +431,16 @@
       barPrice.innerHTML = (p.price == null ? 'السعر عند الطلب' : money(p.price)) + '<small>' + esc(p.name) + '</small>';
       barAdd.addEventListener('click', add);
       const btn = $('#addBtn');
-      if ('IntersectionObserver' in window) {
-        const io2 = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) {
-            bar.classList.toggle('is-on', !en.isIntersecting && en.boundingClientRect.top < 0);
-            const f = $('#fabWa');
-            if (f) f.classList.toggle('is-hidden', bar.classList.contains('is-on'));
-          });
-        }, { threshold: 0 });
-        io2.observe(btn);
+      function syncBar() {
+        if (!btn || !btn.isConnected) return;
+        const on = btn.getBoundingClientRect().bottom < 0;
+        bar.classList.toggle('is-on', on);
+        const f = $('#fabWa');
+        if (f) f.classList.toggle('is-hidden', on);
       }
+      window.addEventListener('scroll', syncBar, { passive: true });
+      window.addEventListener('resize', syncBar);
+      syncBar();
     }
 
     paintRelated(p);
