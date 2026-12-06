@@ -383,14 +383,14 @@
   /* Product clips: one per product, shown first in the product gallery.
      The files sit next to the site as video-<id>.mp4 with a poster video-<id>.jpg. */
   const VIDEOS = {
-    'ring-set-stone': { src: 'video-ring-set-stone.mp4', poster: 'video-ring-set-stone.jpg', card: 'video-ring-set-stone-card.mp4' },
-    'card-enamel': { src: 'video-card-enamel.mp4', poster: 'video-card-enamel.jpg', card: 'video-card-enamel-card.mp4' },
-    'card-rose': { src: 'video-card-rose.mp4', poster: 'video-card-rose.jpg', card: 'video-card-rose-card.mp4' },
-    'necklace-layered': { src: 'video-necklace-layered.mp4', poster: 'video-necklace-layered.jpg', card: 'video-necklace-layered-card.mp4' },
-    'pendant-sun-moon': { src: 'video-pendant-sun-moon.mp4', poster: 'video-pendant-sun-moon.jpg', card: 'video-pendant-sun-moon-card.mp4' },
-    'card-hoops-six': { src: 'video-card-hoops-six.mp4', poster: 'video-card-hoops-six.jpg', card: 'video-card-hoops-six-card.mp4' },
-    'card-shells': { src: 'video-card-shells.mp4', poster: 'video-card-shells.jpg', card: 'video-card-shells-card.mp4' },
-    'card-butterfly': { src: 'video-card-butterfly.mp4', poster: 'video-card-butterfly.jpg', card: 'video-card-butterfly-card.mp4' }
+    'ring-set-stone': { src: 'video-ring-set-stone-v2.mp4', poster: 'video-ring-set-stone-v2.jpg', card: 'video-ring-set-stone-v2-card.mp4' },
+    'card-enamel': { src: 'video-card-enamel-v2.mp4', poster: 'video-card-enamel-v2.jpg', card: 'video-card-enamel-v2-card.mp4' },
+    'card-rose': { src: 'video-card-rose-v2.mp4', poster: 'video-card-rose-v2.jpg', card: 'video-card-rose-v2-card.mp4' },
+    'necklace-layered': { src: 'video-necklace-layered-v2.mp4', poster: 'video-necklace-layered-v2.jpg', card: 'video-necklace-layered-v2-card.mp4' },
+    'pendant-sun-moon': { src: 'video-pendant-sun-moon-v2.mp4', poster: 'video-pendant-sun-moon-v2.jpg', card: 'video-pendant-sun-moon-v2-card.mp4' },
+    'card-hoops-six': { src: 'video-card-hoops-six-v2.mp4', poster: 'video-card-hoops-six-v2.jpg', card: 'video-card-hoops-six-v2-card.mp4' },
+    'card-shells': { src: 'video-card-shells-v2.mp4', poster: 'video-card-shells-v2.jpg', card: 'video-card-shells-v2-card.mp4' },
+    'card-butterfly': { src: 'video-card-butterfly-v2.mp4', poster: 'video-card-butterfly-v2.jpg', card: 'video-card-butterfly-v2-card.mp4' }
   };
 
   window.LaBelle = window.LaBelle || {};
