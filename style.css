@@ -179,7 +179,7 @@ h1, h2, h3, .display {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(26, 20, 15, 0.46) 0%, rgba(26, 20, 15, 0.06) 24%, rgba(26, 20, 15, 0.26) 54%, rgba(24, 18, 14, 0.7) 86%, rgba(24, 18, 14, 0.86) 100%);
+    linear-gradient(180deg, rgba(24, 18, 13, 0.66) 0%, rgba(26, 20, 15, 0.3) 18%, rgba(26, 20, 15, 0.1) 34%, rgba(26, 20, 15, 0.3) 58%, rgba(24, 18, 14, 0.72) 86%, rgba(24, 18, 14, 0.88) 100%);
 }
 .hero__inner {
   position: relative;
