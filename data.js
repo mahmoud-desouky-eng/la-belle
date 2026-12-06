@@ -383,7 +383,6 @@
   /* Product clips: one per product, shown first in the product gallery.
      The files sit next to the site as video-<id>.mp4 with a poster video-<id>.jpg. */
   const VIDEOS = {
-    'ring-set-stone': { src: 'video-ring-set-stone-v2.mp4', poster: 'video-ring-set-stone-v2.jpg', card: 'video-ring-set-stone-v2-card.mp4' },
     'card-enamel': { src: 'video-card-enamel-v2.mp4', poster: 'video-card-enamel-v2.jpg', card: 'video-card-enamel-v2-card.mp4' },
     'card-rose': { src: 'video-card-rose-v2.mp4', poster: 'video-card-rose-v2.jpg', card: 'video-card-rose-v2-card.mp4' },
     'necklace-layered': { src: 'video-necklace-layered-v2.mp4', poster: 'video-necklace-layered-v2.jpg', card: 'video-necklace-layered-v2-card.mp4' },
