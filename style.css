@@ -449,26 +449,26 @@ body.has-tabbar { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   bottom: 0;
   z-index: 58;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   align-items: end;
   padding: 10px 6px calc(10px + env(safe-area-inset-bottom));
   background: rgba(250, 246, 239, 0.97);
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
 }
-.tab {
+  .tab {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   border: 0;
   background: none;
   padding: 2px 0;
-  font-size: 10.5px;
+  font-size: 9.5px;
   color: var(--muted);
   font-family: inherit;
 }
-.tab svg { width: 22px; height: 22px; }
+.tab svg { width: 20px; height: 20px; }
 .tab.is-active { color: var(--ink); }
 .tab--cart { position: relative; }
 .tab__circle {
@@ -919,3 +919,44 @@ body.has-tabbar .buybar { bottom: calc(100px + env(safe-area-inset-bottom)); }
 }
 .page-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
 .page-links .btn { width: auto; }
+
+/* ---------- trust strip: his three facts ---------- */
+.trust { padding-block: 18px 4px; }
+.trust__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.trust__item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.trust__item svg { width: 22px; height: 22px; color: var(--gold); }
+.trust__item span { font-size: 11.5px; line-height: 1.5; color: var(--ink-2); }
+.pdp__trust {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding: 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--cream-2);
+  text-align: center;
+}
+.pdp__trust .trust__item svg { width: 19px; height: 19px; }
+.pdp__trust .trust__item span { font-size: 11px; }
+
+/* ---------- delivery page facts ---------- */
+.fact-list { display: grid; gap: 12px; margin: 8px 0 22px; }
+.fact {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.fact svg { width: 24px; height: 24px; color: var(--gold); flex: 0 0 auto; margin-top: 2px; }
+.fact strong { display: block; font-size: 15px; margin-bottom: 4px; color: var(--ink); }
+.fact p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
