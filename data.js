@@ -384,7 +384,6 @@
      The files sit next to the site as video-<id>.mp4 with a poster video-<id>.jpg. */
   const VIDEOS = {
     'card-enamel': { src: 'video-card-enamel-v2.mp4', poster: 'video-card-enamel-v2.jpg', card: 'video-card-enamel-v2-card.mp4' },
-    'card-rose': { src: 'video-card-rose-v2.mp4', poster: 'video-card-rose-v2.jpg', card: 'video-card-rose-v2-card.mp4' },
     'necklace-layered': { src: 'video-necklace-layered-v2.mp4', poster: 'video-necklace-layered-v2.jpg', card: 'video-necklace-layered-v2-card.mp4' },
     'pendant-sun-moon': { src: 'video-pendant-sun-moon-v2.mp4', poster: 'video-pendant-sun-moon-v2.jpg', card: 'video-pendant-sun-moon-v2-card.mp4' },
     'card-hoops-six': { src: 'video-card-hoops-six-v2.mp4', poster: 'video-card-hoops-six-v2.jpg', card: 'video-card-hoops-six-v2-card.mp4' },
