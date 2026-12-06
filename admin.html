@@ -17,37 +17,37 @@
   .adm { max-width: 900px; margin-inline: auto; padding: 24px 18px 60px; }
   .adm h1 { font-family: "Amiri", serif; font-size: 26px; margin: 0 0 4px; }
   .adm .sub { color: var(--muted); font-size: 13px; margin: 0 0 22px; }
-  .panel { background: #fff; border: 1px solid var(--line); padding: 22px; }
+  .panel { background: #fff; border: 1px solid rgba(191,160,105,.18); border-radius: 18px; padding: 22px; box-shadow: 0 14px 34px rgba(60,45,30,.07); }
   .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 12.5px; color: var(--muted); letter-spacing: .06em; margin-bottom: 6px; }
+  .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
   .field input, .field select, .field textarea {
     width: 100%; padding: 12px 13px; border: 1px solid var(--line); background: var(--cream);
-    font-family: inherit; font-size: 15px; color: var(--ink); border-radius: 0;
+    font-family: inherit; font-size: 15px; color: var(--ink); border-radius: 12px;
   }
   .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--gold); background: #fff; }
   .field textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
   .field .hint { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
   .row2 { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
   .adm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-  .pill { font-size: 12px; padding: 5px 12px; border: 1px solid var(--line); color: var(--muted); }
+  .pill { font-size: 12px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
   .pill--warn { border-color: #d8b26a; color: #8a6a25; background: #fdf6e6; }
   .list { display: grid; gap: 10px; margin-top: 18px; }
-  .row { display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--line); padding: 10px; }
-  .row img { width: 62px; height: 76px; object-fit: cover; background: var(--sand); }
+  .row { display: grid; grid-template-columns: 62px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid rgba(191,160,105,.18); border-radius: 14px; padding: 10px; }
+  .row img { width: 62px; height: 76px; object-fit: cover; background: var(--sand); border-radius: 10px; }
   .row__name { font-size: 14.5px; font-weight: 500; margin: 0 0 2px; }
   .row__meta { font-size: 12px; color: var(--muted); }
   .row__acts { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-  .mini { border: 1px solid var(--line); background: transparent; font-size: 12px; padding: 7px 12px; }
+  .mini { border: 1px solid var(--line); background: transparent; font-size: 12px; padding: 7px 12px; border-radius: 10px; }
   .mini:hover { border-color: var(--gold); color: var(--gold); }
   .mini--danger { color: #9a3b2f; border-color: #e3c3bd; }
   .mini--danger.is-armed { background: #9a3b2f; color: #fff; border-color: #9a3b2f; }
   .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-  .thumb { position: relative; width: 78px; height: 96px; background: var(--sand); }
+  .thumb { position: relative; width: 78px; height: 96px; background: var(--sand); border-radius: 10px; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .thumb button { position: absolute; top: 0; inset-inline-end: 0; background: rgba(36,30,24,.72); color: #fff; border: 0; width: 20px; height: 20px; font-size: 13px; line-height: 1; }
   .optrow { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 8px; margin-bottom: 8px; }
-  .optrow input { padding: 10px; border: 1px solid var(--line); font-family: inherit; font-size: 14px; width: 100%; background: var(--cream); }
-  .msg { font-size: 13px; padding: 10px 12px; margin-bottom: 14px; border: 1px solid; display: none; }
+  .optrow input { padding: 10px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 14px; width: 100%; background: var(--cream); }
+  .msg { font-size: 13px; padding: 10px 12px; margin-bottom: 14px; border: 1px solid; border-radius: 12px; display: none; }
   .msg.is-on { display: block; }
   .msg--err { border-color: #e3c3bd; background: #fdf1ef; color: #8c3527; }
   .msg--ok { border-color: #bcd8c6; background: #f0f8f2; color: #216b45; }
