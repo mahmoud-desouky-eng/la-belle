@@ -115,6 +115,32 @@
     </div>
 
     <!-- editor -->
+    <section class="panel" id="codesPanel" style="margin-top:18px">
+      <div class="adm-head">
+        <h2 style="font-family:inherit;font-size:17px;margin:0">أكواد الخصم</h2>
+        <span class="pill" id="codesCount">0</span>
+      </div>
+      <div class="row2">
+        <div class="field"><label>الكود</label><input id="cCode" placeholder="SAVE10" autocomplete="off"></div>
+        <div class="field"><label>النوع</label>
+          <select id="cType"><option value="percent">نسبة %</option><option value="fixed">مبلغ ثابت</option></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>القيمة</label><input id="cValue" type="number" min="0" step="1" placeholder="10"></div>
+        <div class="field"><label>أقل مبلغ للطلب (اختياري)</label><input id="cMin" type="number" min="0" step="1" placeholder="500"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>ينتهي في (اختياري)</label><input id="cExp" type="date"></div>
+        <div class="field"><label>الحالة</label>
+          <select id="cActive"><option value="1">مفعّل</option><option value="0">متوقف</option></select>
+        </div>
+      </div>
+      <div class="split"><button class="btn btn--gold" id="cSave" type="button" style="width:auto">حفظ الكود</button></div>
+      <p class="field hint" style="margin-top:10px">الكود الواحد بيشتغل لوحده، مش بيتجمع مع كود تاني. لو حطيت «أقل مبلغ»، الكود بيشتغل على القطع المسعّرة بس.</p>
+      <div class="list" id="codeRows"></div>
+    </section>
+
     <div id="editView" class="hidden panel">
       <h1 id="editTitle">منتج جديد</h1>
       <p class="sub">الحقول اللي مش عارفها سيبها فاضية. السعر الفاضي بيظهر للعميل «السعر عند الطلب».</p>
