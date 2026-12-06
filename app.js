@@ -470,7 +470,9 @@
 
   /* Grid clips: a card's video only starts when that card is actually on screen.
      Nothing is downloaded until then (preload=none, src set on demand), and at
-     most four run at once so a slow phone keeps scrolling smoothly. */
+     most six run at once; if a phone ever struggles, the clip furthest from the
+     middle of the screen stops first, so whatever the customer is looking at
+     keeps playing. */
   let cardVideos = [];
   let cardVidIO = null;
   function pauseAllCardVideos(except) {
@@ -491,8 +493,17 @@
   function playCardVideo(v) {
     if (!v) return;
     if (!v.getAttribute('src')) v.setAttribute('src', v.getAttribute('data-src'));
-    const running = cardVideos.filter(function (x) { return !x.paused; });
-    if (running.length >= 4) { running[0].pause(); }
+    const running = cardVideos.filter(function (x) { return !x.paused && x !== v; });
+    if (running.length >= 6) {
+      const mid = window.innerHeight / 2;
+      let far = null, farD = -1;
+      running.forEach(function (x) {
+        const r = x.getBoundingClientRect();
+        const d = Math.abs((r.top + r.bottom) / 2 - mid);
+        if (d > farD) { farD = d; far = x; }
+      });
+      if (far) far.pause();
+    }
     const pr = v.play();
     if (pr && pr.catch) pr.catch(function () { markBlocked(v); });
     // if the clip still has not started a moment later, offer the play control
