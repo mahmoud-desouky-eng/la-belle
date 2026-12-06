@@ -188,6 +188,8 @@
       options: Array.isArray(p.options) ? p.options.filter(Boolean) : [],
       visible: p.visible !== false,
       sort: typeof p.sort === 'number' ? p.sort : 99,
+      specs: Array.isArray(p.specs) ? p.specs.filter(Boolean) : [],
+      short: p.short || '',
       kind: p.kind || 'product',
       code: p.code || '',
       type: p.type === 'fixed' ? 'fixed' : 'percent',
@@ -205,6 +207,8 @@
       price: typeof p.price === 'number' ? p.price : null,
       photos: p.photos || [],
       desc: p.desc || '',
+      short: p.short || '',
+      specs: (p.specs || []).filter(Boolean),
       options: (p.options || []).map(function (o) { return { label: o.label || '', values: o.values || [] }; }),
       visible: p.visible !== false,
       sort: typeof p.sort === 'number' ? p.sort : 99
