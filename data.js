@@ -248,6 +248,32 @@
     if (!res.ok) throw new Error('firestore ' + res.status);
   }
 
+  /* Discount codes live in the products collection (the only one the site may read
+     without a token), flagged kind:'code' so the catalogue filters them out. */
+  async function putCode(code, token) {
+    const base = projectPath();
+    if (!base) throw new Error('no-firebase');
+    const key = '?key=' + encodeURIComponent(CFG.firebase.apiKey);
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    const id = String(code.code || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+    if (!id) throw new Error('الكود فاضي');
+    const body = JSON.stringify({ fields: encodeFields({
+      kind: 'code',
+      code: id,
+      type: code.type === 'fixed' ? 'fixed' : 'percent',
+      value: Number(code.value) || 0,
+      minOrder: code.minOrder ? Number(code.minOrder) : null,
+      expires: code.expires || null,
+      active: code.active !== false,
+      sort: 0,
+      visible: true
+    }) });
+    const res = await fetch(base + '/products/' + encodeURIComponent(id) + key, { method: 'PATCH', headers: headers, body: body });
+    if (!res.ok) throw new Error('firestore ' + res.status + ' ' + (await res.text()).slice(0, 160));
+    return fromDoc(await res.json());
+  }
+
   /* Photos added from the admin page: compressed JPEG kept as base64 in its own
      document, referenced from the product as "img:<docId>". Spark has no Storage. */
   async function putImage(dataUrl, token) {
@@ -308,7 +334,7 @@
           this.source = 'seed';
           return SEED.slice();
         }
-        list = list.filter(function (p) { return p.visible !== false; });
+        list = list.filter(function (p) { return p.kind !== 'code' && p.visible !== false; });
         list.sort(function (a, b) { return a.sort - b.sort; });
         this.source = 'firestore';
         return list;
@@ -321,9 +347,17 @@
 
     async loadAllForAdmin(token) {
       const list = await listProducts(token);
-      list.sort(function (a, b) { return a.sort - b.sort; });
-      return list;
+      const items = list.filter(function (p) { return p.kind !== 'code'; });
+      items.sort(function (a, b) { return a.sort - b.sort; });
+      return items;
     },
+
+    async codes(token) {
+      const list = await listProducts(token);
+      return list.filter(function (p) { return p.kind === 'code'; });
+    },
+
+    saveCode: putCode,
 
     save: putProduct,
     remove: deleteProduct,
