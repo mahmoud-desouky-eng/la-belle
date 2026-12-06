@@ -331,6 +331,21 @@ h1, h2, h3, .display {
 .card:hover .card__media img { transform: scale(1.035); }
 .card:active .card__media { transform: scale(0.995); }
 
+.card__vid {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.card__vid svg { width: 10px; height: 10px; fill: currentColor; }
+
 .card__wish {
   position: absolute;
   top: 8px;
@@ -520,6 +535,28 @@ body.has-tabbar .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
   box-shadow: var(--shadow);
 }
 .gallery__main img { width: 100%; height: 100%; object-fit: cover; }
+.gallery__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  background: var(--mat);
+}
+.gallery__main[data-slide="video"] .gallery__video { display: block; }
+.gallery__main[data-slide="video"] #pdpImg { visibility: hidden; }
+.gallery__thumb--video { position: relative; }
+.gallery__thumb--video svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 16px;
+  fill: #fff;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
 .gallery__main { position: relative; }
 .gallery__dots { position: absolute; inset-block-end: 12px; inset-inline: 0; display: flex; gap: 6px; justify-content: center; }
 .gallery__dots .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); box-shadow: 0 0 0 1px rgba(34, 28, 22, 0.15); }
