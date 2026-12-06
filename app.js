@@ -471,6 +471,7 @@
           (p.price == null ? 'السعر عند الطلب · <a id="priceAsk" target="_blank" rel="noopener">اسأل عنه على واتساب</a>' : money(p.price)) +
         '</div>' +
         '<p class="pdp__desc">' + esc(p.desc) + '</p>' +
+        ((p.specs || []).length ? '<div class="pdp__specs">' + p.specs.map(function (x) { return '<span class="spec">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
         opts.map(function (o, oi) {
           return '<div class="opt" data-opt="' + oi + '">' +
             '<div class="opt__label">' + esc(o.label) + '</div>' +
