@@ -383,11 +383,11 @@
   /* Product clips: one per product, shown first in the product gallery.
      The files sit next to the site as video-<id>.mp4 with a poster video-<id>.jpg. */
   const VIDEOS = {
-    'ring-set-stone': { src: 'video-ring-set-stone.mp4', poster: 'video-ring-set-stone.jpg' },
-    'card-enamel': { src: 'video-card-enamel.mp4', poster: 'video-card-enamel.jpg' },
-    'card-rose': { src: 'video-card-rose.mp4', poster: 'video-card-rose.jpg' },
-    'necklace-layered': { src: 'video-necklace-layered.mp4', poster: 'video-necklace-layered.jpg' },
-    'pendant-sun-moon': { src: 'video-pendant-sun-moon.mp4', poster: 'video-pendant-sun-moon.jpg' }
+    'ring-set-stone': { src: 'video-ring-set-stone.mp4', poster: 'video-ring-set-stone.jpg', card: 'video-ring-set-stone-card.mp4' },
+    'card-enamel': { src: 'video-card-enamel.mp4', poster: 'video-card-enamel.jpg', card: 'video-card-enamel-card.mp4' },
+    'card-rose': { src: 'video-card-rose.mp4', poster: 'video-card-rose.jpg', card: 'video-card-rose-card.mp4' },
+    'necklace-layered': { src: 'video-necklace-layered.mp4', poster: 'video-necklace-layered.jpg', card: 'video-necklace-layered-card.mp4' },
+    'pendant-sun-moon': { src: 'video-pendant-sun-moon.mp4', poster: 'video-pendant-sun-moon.jpg', card: 'video-pendant-sun-moon-card.mp4' }
   };
 
   window.LaBelle = window.LaBelle || {};
