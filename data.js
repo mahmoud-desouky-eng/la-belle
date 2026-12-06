@@ -337,11 +337,11 @@
       }
       try {
         let list = await listProducts();
+        list = list.filter(function (p) { return p.kind !== 'code' && p.visible !== false; });
         if (!list.length) {
           this.source = 'seed';
           return SEED.slice();
         }
-        list = list.filter(function (p) { return p.kind !== 'code' && p.visible !== false; });
         list.sort(function (a, b) { return a.sort - b.sort; });
         this.source = 'firestore';
         return list;
