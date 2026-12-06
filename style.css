@@ -342,6 +342,40 @@ h1, h2, h3, .display {
   pointer-events: none;
 }
 .card__video.is-on { opacity: 1; }
+.card__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  display: none;
+  place-items: center;
+  box-shadow: 0 6px 20px rgba(40, 30, 20, 0.28);
+  z-index: 3;
+}
+.card__play.is-on { display: grid; }
+.card__play svg { width: 15px; height: 15px; fill: currentColor; margin-inline-start: 2px; }
+.pdp__play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  display: none;
+  place-items: center;
+  box-shadow: 0 8px 24px rgba(40, 30, 20, 0.3);
+  z-index: 3;
+}
+.pdp__play.is-on { display: grid; }
+.pdp__play svg { width: 18px; height: 18px; fill: currentColor; margin-inline-start: 3px; }
 
 .card__wish {
   position: absolute;
