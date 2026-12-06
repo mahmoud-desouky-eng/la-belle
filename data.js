@@ -380,8 +380,19 @@
     }
   };
 
+  /* Product clips: one per product, shown first in the product gallery.
+     The files sit next to the site as video-<id>.mp4 with a poster video-<id>.jpg. */
+  const VIDEOS = {
+    'ring-set-stone': { src: 'video-ring-set-stone.mp4', poster: 'video-ring-set-stone.jpg' },
+    'card-enamel': { src: 'video-card-enamel.mp4', poster: 'video-card-enamel.jpg' },
+    'card-rose': { src: 'video-card-rose.mp4', poster: 'video-card-rose.jpg' },
+    'necklace-layered': { src: 'video-necklace-layered.mp4', poster: 'video-necklace-layered.jpg' },
+    'pendant-sun-moon': { src: 'video-pendant-sun-moon.mp4', poster: 'video-pendant-sun-moon.jpg' }
+  };
+
   window.LaBelle = window.LaBelle || {};
   window.LaBelle.Store = Store;
+  window.LaBelle.VIDEOS = VIDEOS;
   window.LaBelle.CATEGORIES = CATEGORIES;
   window.LaBelle.catLabel = function (key) {
     const c = CATEGORIES.find(function (x) { return x.key === key; });
