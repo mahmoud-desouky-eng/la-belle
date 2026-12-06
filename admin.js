@@ -100,6 +100,7 @@
     try {
       items = await Store.loadAllForAdmin(token);
       renderList();
+      loadCodes();
       $('#statusLine').textContent = items.length + ' منتج على السيرفر';
     } catch (e) {
       const msg = String(e.message || e);
@@ -113,6 +114,71 @@
       $('#statusLine').textContent = 'تعذّر التحميل';
       showErr('مش قادر أقرأ المنتجات من Firestore. ' + msg);
     }
+  }
+
+  let codes = [];
+  async function loadCodes() {
+    const box = $('#codeRows');
+    if (!box) return;
+    try { codes = await Store.codes(token); } catch (e) { codes = []; }
+    $('#codesCount').textContent = codes.length;
+    if (!codes.length) { box.innerHTML = '<p class="field hint">مفيش أكواد لسه.</p>'; return; }
+    box.innerHTML = codes.map(function (c, i) {
+      const val = c.type === 'fixed' ? money(Number(c.value) || 0) : (Number(c.value) || 0) + '%';
+      const meta = [val,
+        c.minOrder ? 'أقل مبلغ ' + money(Number(c.minOrder)) : 'من غير حد أدنى',
+        c.expires ? 'ينتهي ' + esc(c.expires) : 'من غير انتهاء'
+      ].join(' · ');
+      return '<div class="row" data-c="' + i + '" style="grid-template-columns:1fr auto">' +
+        '<div><p class="row__name">' + esc(c.code) + (c.active === false ? ' <span class="pill pill--warn">متوقف</span>' : '') + '</p>' +
+        '<div class="row__meta">' + meta + '</div></div>' +
+        '<div class="row__acts">' +
+          '<button class="mini" data-toggle="' + i + '">' + (c.active === false ? 'تشغيل' : 'إيقاف') + '</button>' +
+          '<button class="mini mini--danger" data-del="' + i + '">حذف</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  function bindCodes() {
+    const save = $('#cSave');
+    if (save) save.addEventListener('click', async function () {
+      const code = ($('#cCode').value || '').trim().toUpperCase();
+      if (!code) { showErr('اكتب الكود.'); return; }
+      const value = Number($('#cValue').value);
+      if (!value || value <= 0) { showErr('اكتب قيمة الخصم.'); return; }
+      save.disabled = true;
+      try {
+        await Store.saveCode({
+          code: code,
+          type: $('#cType').value,
+          value: value,
+          minOrder: $('#cMin').value ? Number($('#cMin').value) : null,
+          expires: $('#cExp').value || null,
+          active: $('#cActive').value === '1'
+        }, token);
+        showOk('الكود اتحفظ.');
+        $('#cCode').value = ''; $('#cValue').value = ''; $('#cMin').value = ''; $('#cExp').value = '';
+        loadCodes();
+      } catch (e) { showErr('مش قادر أحفظ الكود. ' + String(e.message || e)); }
+      save.disabled = false;
+    });
+    const box = $('#codeRows');
+    if (box) box.addEventListener('click', async function (e) {
+      const t = e.target.closest('[data-toggle]');
+      const d = e.target.closest('[data-del]');
+      try {
+        if (t) {
+          const c = codes[Number(t.getAttribute('data-toggle'))];
+          await Store.saveCode({ code: c.code, type: c.type, value: c.value, minOrder: c.minOrder, expires: c.expires, active: c.active === false }, token);
+          loadCodes();
+        }
+        if (d) {
+          const c = codes[Number(d.getAttribute('data-del'))];
+          if (d.dataset.armed) { await Store.remove(c.code, token); loadCodes(); }
+          else { d.dataset.armed = '1'; d.textContent = 'تأكيد؟'; d.classList.add('is-armed'); }
+        }
+      } catch (err) { showErr('مش قادر أنفّذ العملية. ' + String(err.message || err)); }
+    });
   }
 
   function renderList() {
@@ -325,7 +391,8 @@
       try {
         const t = await signIn(email, pass);
         setSession(t, email);
-        showPanel();
+        bindCodes();
+  showPanel();
       } catch (e) {
         msg.textContent = e.message || 'فشل الدخول.';
         msg.classList.add('is-on');
@@ -434,7 +501,8 @@
     try { saved = sessionStorage.getItem(TOKEN_KEY); } catch (e) {}
     if (saved) {
       token = saved;
-      showPanel();
+      bindCodes();
+  showPanel();
     } else {
       showLogin();
     }
