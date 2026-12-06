@@ -528,11 +528,6 @@
     let chosen = {};
     let qty = 1;
 
-    const metaRows = [
-      ['M3 7h11v9H3zM14 10h4l3 3v3h-7z', 'التوصيل والدفع بيتّفقوا عليه على واتساب.'],
-      ['M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z', 'قطعة من مجموعة La Belle المختارة.'],
-      ['M4 7h16M4 12h16M4 17h10', 'تحب تشوف تفاصيل أكتر؟ اسألنا على واتساب قبل ما تطلب.']
-    ];
 
     root.innerHTML = '' +
       '<div class="gallery">' +
@@ -571,9 +566,6 @@
           '<a class="btn btn--ghost" id="askBtn" target="_blank" rel="noopener">اسأل على واتساب</a>' +
           '<button class="btn btn--ghost" id="shareBtn" type="button">شير على واتساب</button>' +
         '</div>' +
-        '<div class="pdp__meta">' + metaRows.map(function (m) {
-          return '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="' + m[0] + '"/></svg><span>' + m[1] + '</span></div>';
-        }).join('') + '</div>' +
       '</div>';
 
     // photos
