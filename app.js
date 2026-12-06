@@ -418,6 +418,10 @@
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>';
   }
 
+  function videoOf(p) {
+    return (window.LaBelle && window.LaBelle.VIDEOS ? window.LaBelle.VIDEOS[p.id] : null) || null;
+  }
+
   function cardHtml(p, thumb, fade) {
     const cls = fade === false ? 'card' : 'card fade-up';
     const photos = (p.photos || []).slice();
@@ -446,6 +450,7 @@
         '<div class="card__media">' +
           '<a class="card__pic" href="product.html?id=' + encodeURIComponent(p.id) + '" aria-label="' + esc(p.name) + '">' + img + '</a>' +
           '<button class="card__wish" type="button" data-wish="' + esc(p.id) + '" aria-pressed="false" aria-label="حطها في المفضلة">' + heartSvg(false) + '</button>' +
+          (videoOf(p) ? '<span class="card__vid" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>' : '') +
           ctl +
         '</div>' +
         dots +
@@ -524,6 +529,8 @@
   function paintPdp(p) {
     const root = $('#pdp');
     const photos = (p.photos || []).slice();
+    const vid = videoOf(p);
+    const slideN = photos.length + (vid ? 1 : 0);
     const opts = p.options || [];
     let chosen = {};
     let qty = 1;
@@ -531,12 +538,14 @@
 
     root.innerHTML = '' +
       '<div class="gallery">' +
-        '<div class="gallery__main"><img id="pdpImg" alt="' + esc(p.name) + '" width="1000" height="1000">' +
-          (photos.length > 1 ? '<div class="gallery__dots" id="dots">' + photos.map(function (_, i) {
+        '<div class="gallery__main" id="galMain" data-slide="' + (vid ? 'video' : 'photo') + '">' +
+          (vid ? '<video id="pdpVideo" class="gallery__video" muted loop playsinline autoplay preload="metadata" poster="' + esc(vid.poster) + '" width="720" height="900"><source src="' + esc(vid.src) + '" type="video/mp4"></video>' : '') +
+          '<img id="pdpImg" alt="' + esc(p.name) + '" width="1000" height="1000">' +
+          (slideN > 1 ? '<div class="gallery__dots" id="dots">' + Array.apply(null, Array(slideN)).map(function (_, i) {
             return '<span class="dot' + (i === 0 ? ' is-on' : '') + '"></span>';
           }).join('') + '</div>' : '') +
         '</div>' +
-        (photos.length > 1 ? '<div class="gallery__thumbs" id="thumbs"></div>' : '') +
+        (slideN > 1 ? '<div class="gallery__thumbs" id="thumbs"></div>' : '') +
       '</div>' +
       '<div class="pdp__info">' +
         '<p class="pdp__cat">' + esc(catLabel(p.cat)) + '</p>' +
@@ -568,24 +577,63 @@
         '</div>' +
       '</div>';
 
-    // photos
+    // gallery slides: the clip first when the product has one, then the photos
+    const galMain = $('#galMain');
+    const pdpVideo = $('#pdpVideo');
     const main = $('#pdpImg');
+    const thumbs = $('#thumbs');
+    const dots = $$('.gallery__dots .dot', root);
     Store.resolvePhoto(photos[0]).then(function (src) { if (src) main.src = src; });
-    if (photos.length > 1) {
-      const thumbs = $('#thumbs');
+
+    function showSlide(idx) {
+      const isVideo = !!vid && idx === 0;
+      const pi = vid ? idx - 1 : idx;
+      if (galMain) galMain.setAttribute('data-slide', isVideo ? 'video' : 'photo');
+      if (pdpVideo) {
+        if (isVideo) { try { pdpVideo.play(); } catch (e) {} } else { pdpVideo.pause(); }
+      }
+      if (!isVideo && pi >= 0 && photos[pi]) {
+        Store.resolvePhoto(photos[pi]).then(function (src) { if (src) main.src = src; });
+      }
+      if (dots.length) dots.forEach(function (d, di) { d.classList.toggle('is-on', di === idx); });
+      if (thumbs) $$('.gallery__thumb', thumbs).forEach(function (x, xi) { x.classList.toggle('is-active', xi === idx); });
+    }
+
+    if (thumbs) {
+      if (vid) {
+        const vb = document.createElement('button');
+        vb.className = 'gallery__thumb gallery__thumb--video is-active';
+        vb.type = 'button';
+        vb.setAttribute('aria-label', 'فيديو ' + p.name);
+        vb.innerHTML = '<img src="' + esc(vid.poster) + '" alt="" width="64" height="64">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+        vb.addEventListener('click', function () { showSlide(0); });
+        thumbs.appendChild(vb);
+      }
       photos.forEach(function (ref, i) {
         const b = document.createElement('button');
-        b.className = 'gallery__thumb' + (i === 0 ? ' is-active' : '');
+        const si = vid ? i + 1 : i;
+        b.className = 'gallery__thumb' + ((!vid && i === 0) ? ' is-active' : '');
         b.type = 'button';
         thumbs.appendChild(b);
         Store.resolvePhoto(ref).then(function (src) {
           if (src) b.innerHTML = '<img src="' + src + '" alt="' + esc(p.name) + ' — صورة ' + (i + 1) + '" width="64" height="64">';
         });
-        b.addEventListener('click', function () {
-          Store.resolvePhoto(ref).then(function (src) { if (src) main.src = src; });
-          $$('.gallery__thumb', thumbs).forEach(function (x) { x.classList.toggle('is-active', x === b); });
-          $$('.gallery__dots .dot').forEach(function (d, di) { d.classList.toggle('is-on', di === i); });
-        });
+        b.addEventListener('click', function () { showSlide(si); });
+      });
+    }
+
+    if (pdpVideo) {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (ents) {
+          ents.forEach(function (en) {
+            if (!en.isIntersecting) { pdpVideo.pause(); }
+            else if (galMain && galMain.getAttribute('data-slide') === 'video') { try { pdpVideo.play(); } catch (e) {} }
+          });
+        }, { threshold: 0.25 }).observe(pdpVideo);
+      }
+      pdpVideo.addEventListener('error', function () {
+        if (galMain) galMain.setAttribute('data-slide', 'photo');
       });
     }
 
