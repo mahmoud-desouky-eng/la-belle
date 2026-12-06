@@ -264,6 +264,7 @@
           if (src && im) im.src = src;
         });
         $$('.card__dot', card).forEach(function (d) { d.classList.toggle('is-on', d === dot); });
+        stopCardVideo(card);
       }
     });
   }
@@ -450,7 +451,7 @@
         '<div class="card__media">' +
           '<a class="card__pic" href="product.html?id=' + encodeURIComponent(p.id) + '" aria-label="' + esc(p.name) + '">' + img + '</a>' +
           '<button class="card__wish" type="button" data-wish="' + esc(p.id) + '" aria-pressed="false" aria-label="حطها في المفضلة">' + heartSvg(false) + '</button>' +
-          (videoOf(p) ? '<span class="card__vid" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>' : '') +
+          (videoOf(p) ? '<video class="card__video" muted loop playsinline preload="none" data-src="' + esc(videoOf(p).src) + '" aria-hidden="true" tabindex="-1"></video>' : '') +
           ctl +
         '</div>' +
         dots +
@@ -461,6 +462,45 @@
           '<p class="card__short">' + esc(shortOf(p)) + '</p>' +
         '</a>' +
       '</article>';
+  }
+
+  /* Grid clips: a card's video only starts when that card is actually on screen.
+     Nothing is downloaded until then (preload=none, src set on demand), and at
+     most four run at once so a slow phone keeps scrolling smoothly. */
+  let cardVideos = [];
+  let cardVidIO = null;
+  function pauseAllCardVideos(except) {
+    cardVideos.forEach(function (v) { if (v !== except && !v.paused) v.pause(); });
+  }
+  function playCardVideo(v) {
+    if (!v) return;
+    if (!v.getAttribute('src')) v.setAttribute('src', v.getAttribute('data-src'));
+    const running = cardVideos.filter(function (x) { return !x.paused; });
+    if (running.length >= 4) { running[0].pause(); }
+    const pr = v.play();
+    if (pr && pr.catch) pr.catch(function () {});
+  }
+  function wireCardVideos(root) {
+    if (cardVidIO) { cardVidIO.disconnect(); cardVidIO = null; }
+    cardVideos = $$('.card__video', root);
+    if (!cardVideos.length) return;
+    cardVideos.forEach(function (v) {
+      v.addEventListener('playing', function () { v.classList.add('is-on'); });
+      v.addEventListener('pause', function () { v.classList.remove('is-on'); });
+    });
+    if (!('IntersectionObserver' in window)) return;
+    cardVidIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        const v = en.target;
+        if (en.isIntersecting && en.intersectionRatio >= 0.6) playCardVideo(v);
+        else if (!v.paused) v.pause();
+      });
+    }, { threshold: [0, 0.6, 1] });
+    cardVideos.forEach(function (v) { cardVidIO.observe(v); });
+  }
+  function stopCardVideo(card) {
+    const v = card ? card.querySelector('.card__video') : null;
+    if (v) { v.pause(); v.classList.remove('is-on'); }
   }
 
   async function paintGrid() {
@@ -476,6 +516,7 @@
     // resolve any Firestore-stored photos first
     const thumbs = await Promise.all(list.map(function (p) { return Store.photoOf(p); }));
     grid.innerHTML = list.map(function (p, i) { return cardHtml(p, thumbs[i]); }).join('');
+    wireCardVideos(grid);
     requestAnimationFrame(function () {
       $$('.card.fade-up', grid).forEach(function (el, i) {
         el.style.transitionDelay = Math.min(i, 7) * 45 + 'ms';
