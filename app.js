@@ -131,7 +131,19 @@
     const priced = cart.filter(function (it) { return it.price != null; });
     const total = priced.reduce(function (n, it) { return n + it.price * it.qty; }, 0);
     const hasAsk = cart.length !== priced.length;
-    $('#cartTotal').textContent = priced.length ? money(total) : 'يتأكد على واتساب';
+    const off = discountValue();
+    if (discount && priced.length && !off) { saveCode(null); }
+    $('#cartTotal').textContent = priced.length ? money(Math.max(0, total - off)) : 'يتأكد على واتساب';
+    const codeLine = $('#codeLine');
+    if (codeLine && !codeLine.classList.contains('is-bad')) {
+      if (discount && priced.length) {
+        codeLine.hidden = false;
+        codeLine.className = 'code-line is-ok';
+        codeLine.textContent = 'كود ' + discount.code + ' — خصم ' + money(off) + (discount.type === 'percent' ? ' (' + Number(discount.value) + '%)' : '');
+      } else if (!codeLine.textContent) {
+        codeLine.hidden = true;
+      }
+    }
     const sendLabel = $('#sendLabel');
     if (sendLabel) sendLabel.textContent = hasAsk ? 'ابعت الطلب واسأل عن السعر' : 'ابعت الطلب على واتساب';
     foot.hidden = false;
@@ -256,6 +268,60 @@
     });
   }
 
+  const CODE_KEY = 'labelle_code_v1';
+  let discount = loadCode();
+  function loadCode() {
+    try { const r = JSON.parse(localStorage.getItem(CODE_KEY) || 'null'); return r && r.code ? r : null; }
+    catch (e) { return null; }
+  }
+  function saveCode(c) {
+    discount = c;
+    try { if (c) localStorage.setItem(CODE_KEY, JSON.stringify(c)); else localStorage.removeItem(CODE_KEY); } catch (e) {}
+  }
+  function pricedSubtotal() {
+    return cart.filter(function (it) { return it.price != null; })
+      .reduce(function (n, it) { return n + it.price * it.qty; }, 0);
+  }
+  function discountValue() {
+    if (!discount) return 0;
+    const sub = pricedSubtotal();
+    const v = discount.type === 'fixed' ? Number(discount.value) : Math.round(sub * Number(discount.value) / 100);
+    return Math.min(v, sub);
+  }
+  function discountLabel() {
+    if (!discount) return '';
+    return discount.type === 'fixed' ? money(discount.value) : (Number(discount.value) + '%');
+  }
+
+  async function applyCode(raw) {
+    const line = $('#codeLine');
+    const input = $('#codeInput');
+    const code = String(raw || '').trim().toUpperCase();
+    function say(msg, ok) {
+      if (!line) return;
+      line.hidden = false;
+      line.className = 'code-line' + (ok ? ' is-ok' : ' is-bad');
+      line.textContent = msg;
+    }
+    if (!code) { say('اكتب الكود الأول.', false); return; }
+    let list = [];
+    try { list = await Store.codes(); } catch (e) { say('مش قادر أتأكد من الكود دلوقتي، جرّب تاني.', false); return; }
+    const found = list.find(function (c) { return String(c.code || '').toUpperCase() === code; });
+    if (!found) { saveCode(null); say('الكود ده مش موجود.', false); paintCart(); return; }
+    if (found.active === false) { saveCode(null); say('الكود ده متوقف دلوقتي.', false); paintCart(); return; }
+    if (found.expires && String(found.expires) < new Date().toISOString().slice(0, 10)) {
+      saveCode(null); say('الكود ده انتهت صلاحيته.', false); paintCart(); return;
+    }
+    const sub = pricedSubtotal();
+    if (found.minOrder && sub < Number(found.minOrder)) {
+      saveCode(null); say('الكود ده بيشتغل على طلب من ' + money(Number(found.minOrder)) + ' وفوق.', false); paintCart(); return;
+    }
+    saveCode({ code: String(found.code).toUpperCase(), type: found.type === 'fixed' ? 'fixed' : 'percent', value: Number(found.value) || 0, minOrder: found.minOrder || null });
+    if (input) input.value = '';
+    say('اتطبق كود ' + String(found.code).toUpperCase() + ' — خصم ' + discountLabel(), true);
+    paintCart();
+  }
+
   function bindCart() {
     const body = $('#cartBody');
     if (body) {
@@ -278,6 +344,13 @@
     const scrim = $('#scrim');
     if (scrim) scrim.addEventListener('click', closeCart);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCart(); });
+
+    const codeBtn = $('#codeApply');
+    if (codeBtn) codeBtn.addEventListener('click', function () { applyCode($('#codeInput').value); });
+    const codeInput = $('#codeInput');
+    if (codeInput) codeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); applyCode(codeInput.value); } });
+    const codeClear = $('#codeClear');
+    if (codeClear) codeClear.addEventListener('click', function () { saveCode(null); const l = $('#codeLine'); if (l) { l.hidden = true; l.textContent = ''; } paintCart(); });
 
     const send = $('#sendOrder');
     if (send) send.addEventListener('click', sendOrder);
@@ -307,7 +380,13 @@
     if (priced.length) {
       const total = priced.reduce(function (n, it) { return n + it.price * it.qty; }, 0);
       lines.push('');
-      lines.push('الإجمالي: ' + money(total) + (priced.length !== cart.length ? ' (بدون القطع اللي سعرها عند الطلب)' : ''));
+      const off = discountValue();
+      if (discount && off) {
+        lines.push('كود الخصم: ' + discount.code + ' (− ' + money(off) + ')');
+        lines.push('الإجمالي بعد الخصم: ' + money(Math.max(0, total - off)) + (priced.length !== cart.length ? ' (بدون القطع اللي سعرها عند الطلب)' : ''));
+      } else {
+        lines.push('الإجمالي: ' + money(total) + (priced.length !== cart.length ? ' (بدون القطع اللي سعرها عند الطلب)' : ''));
+      }
     }
     return lines.join('\n');
   }
@@ -485,6 +564,7 @@
         '<div class="pdp__actions">' +
           '<button class="btn btn--gold" id="addBtn">ضيف للسلة</button>' +
           '<a class="btn btn--ghost" id="askBtn" target="_blank" rel="noopener">اسأل على واتساب</a>' +
+          '<button class="btn btn--ghost" id="shareBtn" type="button">شير على واتساب</button>' +
         '</div>' +
         '<div class="pdp__meta">' + metaRows.map(function (m) {
           return '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="' + m[0] + '"/></svg><span>' + m[1] + '</span></div>';
@@ -555,11 +635,20 @@
     $('#askBtn').href = askUrl;
     const priceAsk = $('#priceAsk');
     if (priceAsk) priceAsk.href = askUrl;
+    // back controls (product page header + cart drawer)
+    $$('.js-back').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = 'index.html';
+      });
+    });
+
     // bottom tab bar
     const tabCart = $('#tabCart');
     if (tabCart) tabCart.addEventListener('click', openCart);
     const tabWish = $('#tabWish');
-    if (tabWish) tabWish.addEventListener('click', function () {
+    if (tabWish && !$('#grid')) tabWish.addEventListener('click', function () { window.location.href = 'index.html#products'; });
+    else if (tabWish) tabWish.addEventListener('click', function () {
       activeCat = 'favorites';
       const box = $('#cats');
       if (box) $$('.chip', box).forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-cat') === 'favorites'); });
@@ -568,11 +657,20 @@
       if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     const tabCats = $('#tabCats');
-    if (tabCats) tabCats.addEventListener('click', function () {
+    if (tabCats && !$('#grid')) tabCats.addEventListener('click', function () { window.location.href = 'index.html#products'; });
+    else if (tabCats) tabCats.addEventListener('click', function () {
       const g = $('#products');
       if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    const shareBtn = $('#shareBtn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        const url = location.href.split('?')[0] + '?id=' + encodeURIComponent(p.id);
+        const txt = p.name + '\n' + url;
+        window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+      });
+    }
     const fab = $('#fabWa');
     if (fab) fab.href = askUrl;
 
@@ -619,6 +717,8 @@
     if (y) y.textContent = new Date().getFullYear();
     const wa = $('#footWa');
     if (wa) wa.href = 'https://wa.me/' + CFG.whatsapp;
+    const pwa = $('#pageWa');
+    if (pwa) pwa.href = 'https://wa.me/' + CFG.whatsapp;
 
     bindCart();
     bindCardActions();
@@ -633,11 +733,20 @@
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
     }
+    // back controls (product page header + cart drawer)
+    $$('.js-back').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = 'index.html';
+      });
+    });
+
     // bottom tab bar
     const tabCart = $('#tabCart');
     if (tabCart) tabCart.addEventListener('click', openCart);
     const tabWish = $('#tabWish');
-    if (tabWish) tabWish.addEventListener('click', function () {
+    if (tabWish && !$('#grid')) tabWish.addEventListener('click', function () { window.location.href = 'index.html#products'; });
+    else if (tabWish) tabWish.addEventListener('click', function () {
       activeCat = 'favorites';
       const box = $('#cats');
       if (box) $$('.chip', box).forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-cat') === 'favorites'); });
@@ -646,7 +755,8 @@
       if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     const tabCats = $('#tabCats');
-    if (tabCats) tabCats.addEventListener('click', function () {
+    if (tabCats && !$('#grid')) tabCats.addEventListener('click', function () { window.location.href = 'index.html#products'; });
+    else if (tabCats) tabCats.addEventListener('click', function () {
       const g = $('#products');
       if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
