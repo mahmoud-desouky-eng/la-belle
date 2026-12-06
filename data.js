@@ -187,7 +187,14 @@
       desc: p.desc || '',
       options: Array.isArray(p.options) ? p.options.filter(Boolean) : [],
       visible: p.visible !== false,
-      sort: typeof p.sort === 'number' ? p.sort : 99
+      sort: typeof p.sort === 'number' ? p.sort : 99,
+      kind: p.kind || 'product',
+      code: p.code || '',
+      type: p.type === 'fixed' ? 'fixed' : 'percent',
+      value: typeof p.value === 'number' ? p.value : null,
+      minOrder: typeof p.minOrder === 'number' ? p.minOrder : null,
+      expires: p.expires || null,
+      active: p.active !== false
     };
   }
 
