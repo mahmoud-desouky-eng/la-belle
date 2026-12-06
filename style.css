@@ -292,7 +292,7 @@ h1, h2, h3, .display {
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; }
 
-.card { display: block; }
+.card { display: flex; flex-direction: column; height: 100%; }
 .card__media {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -310,17 +310,20 @@ h1, h2, h3, .display {
 }
 .card:hover .card__media img { transform: scale(1.035); }
 .card:active .card__media { transform: scale(0.995); }
-.card__body { padding-top: 12px; }
-.card__name { font-size: 15px; font-weight: 500; margin: 0 0 4px; line-height: 1.55; }
+.card__body { padding-top: 12px; display: flex; flex-direction: column; flex: 1 1 auto; }
+.card__name { font-size: 15px; font-weight: 500; margin: 0 0 4px; line-height: 1.55;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card__short {
   font-size: 12.5px;
   color: var(--muted);
   margin: 0 0 5px;
   line-height: 1.65;
+  height: 41px;
+  min-height: 41px;
   max-height: 41px;
   overflow: hidden;
 }
-.card__price { font-size: 13px; color: var(--gold); }
+.card__price { display: block; font-size: 13px; color: var(--gold); min-height: 19px; margin-top: auto; padding-top: 2px; }
 .card__price--ask { color: var(--muted); }
 
 /* ---------- product page ---------- */
