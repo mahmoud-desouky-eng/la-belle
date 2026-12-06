@@ -57,6 +57,8 @@
 
   /* ---------- cart drawer ---------- */
   function openCart() {
+    var t = $('#toast');
+    if (t) t.classList.remove('is-on');
     $('#cart').classList.add('is-open');
     $('#scrim').classList.add('is-open');
     $('#cart').setAttribute('aria-hidden', 'false');
@@ -76,7 +78,7 @@
     const badge = $('#cartCount');
     if (badge) {
       badge.textContent = count;
-      badge.classList.toggle('is-on', count > 0);
+      badge.classList.add('is-on');
     }
     if (!body) return;
 
@@ -84,7 +86,11 @@
     if (title) title.textContent = count ? 'السلة · ' + count : 'السلة';
 
     if (!cart.length) {
-      body.innerHTML = '<div class="cart-empty"><p>السلة فاضية لسه.</p><a class="btn btn--ghost" href="index.html#products" style="width:auto">اتفرج على المجموعة</a></div>';
+      body.innerHTML = '<div class="cart-empty">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>' +
+        '<p>السلة فاضية لسه</p>' +
+        '<span>اختار اللي يعجبك من المجموعة وضيفه هنا.</span>' +
+        '<a class="btn btn--ghost" href="index.html#products">اتفرج على المجموعة</a></div>';
       foot.hidden = true;
       return;
     }
@@ -102,7 +108,7 @@
             (opts ? '<div class="ci__opt">' + opts + '</div>' : '') +
             '<div class="ci__row">' +
               '<div class="ci__qty">' +
-                '<button data-act="minus" data-i="' + i + '" aria-label="تقليل">&minus;</button>' +
+                '<button data-act="minus" data-i="' + i + '" aria-label="تقليل"' + (it.qty <= 1 ? ' disabled' : '') + '>&minus;</button>' +
                 '<span>' + it.qty + '</span>' +
                 '<button data-act="plus" data-i="' + i + '" aria-label="زيادة">+</button>' +
               '</div>' +
@@ -137,6 +143,18 @@
     }
   }
 
+  function bindQuickAdd() {
+    document.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-quick]');
+      if (!b) return;
+      e.preventDefault();
+      const p = all.find(function (x) { return x.id === b.getAttribute('data-quick'); });
+      if (!p) return;
+      addToCart({ id: p.id, name: p.name, price: p.price, photo: (p.photos || [])[0] || '', opts: {}, qty: 1 });
+      toast('اتضافت للسلة');
+    });
+  }
+
   function bindCart() {
     const body = $('#cartBody');
     if (body) {
@@ -146,7 +164,7 @@
         const i = Number(btn.getAttribute('data-i'));
         const act = btn.getAttribute('data-act');
         if (act === 'plus') cart[i].qty += 1;
-        if (act === 'minus') { cart[i].qty -= 1; if (cart[i].qty < 1) cart.splice(i, 1); }
+        if (act === 'minus') { if (cart[i].qty <= 1) return; cart[i].qty -= 1; }
         if (act === 'rm') cart.splice(i, 1);
         persist();
         paintCart();
@@ -203,15 +221,30 @@
   let all = [];
   let activeCat = 'all';
 
-  function cardHtml(p, thumb) {
+  function shortOf(p) {
+    if (p.short) return p.short;
+    const d = String(p.desc || '');
+    const cut = d.split(/[.،]/)[0];
+    return cut.length > 74 ? cut.slice(0, 72) + '…' : cut;
+  }
+
+  function cardHtml(p, thumb, fade) {
+    const cls = fade === false ? 'card' : 'card fade-up';
     const img = thumb
-      ? '<img src="' + esc(thumb) + '" alt="' + esc(p.name) + '" loading="lazy">'
-      : '<img alt="' + esc(p.name) + '" loading="lazy">';
+      ? '<img src="' + esc(thumb) + '" alt="' + esc(p.name) + '" loading="lazy" width="1000" height="1000">'
+      : '<img alt="' + esc(p.name) + '" loading="lazy" width="1000" height="1000">';
+    const simple = !(p.options && p.options.length);
+    const quick = simple
+      ? '<button class="quickadd" type="button" data-quick="' + esc(p.id) + '" aria-label="ضيف ' + esc(p.name) + ' للسلة">+</button>'
+      : '';
     return '' +
-      '<a class="card fade-up" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
-        '<div class="card__media">' + img + '</div>' +
-        '<h3 class="card__name">' + esc(p.name) + '</h3>' +
-        priceHtml(p) +
+      '<a class="' + cls + '" href="product.html?id=' + encodeURIComponent(p.id) + '">' +
+        '<div class="card__media">' + img + quick + '</div>' +
+        '<div class="card__body">' +
+          '<h3 class="card__name">' + esc(p.name) + '</h3>' +
+          '<p class="card__short">' + esc(shortOf(p)) + '</p>' +
+          priceHtml(p) +
+        '</div>' +
       '</a>';
   }
 
@@ -270,6 +303,11 @@
   }
 
   /* ---------- product page ---------- */
+  function catLabel(key) {
+    const c = (window.LaBelle.CATEGORIES || []).find(function (x) { return x.key === key; });
+    return c ? c.ar : 'المجموعة';
+  }
+
   function paintPdp(p) {
     const root = $('#pdp');
     const photos = (p.photos || []).slice();
@@ -277,17 +315,28 @@
     let chosen = {};
     let qty = 1;
 
+    const metaRows = [
+      ['M3 7h11v9H3zM14 10h4l3 3v3h-7z', 'التوصيل والدفع بيتّفقوا عليه على واتساب.'],
+      ['M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z', 'قطعة من مجموعة La Belle المختارة.'],
+      ['M4 7h16M4 12h16M4 17h10', 'تحب تشوف تفاصيل أكتر؟ اسألنا على واتساب قبل ما تطلب.']
+    ];
+
     root.innerHTML = '' +
       '<div class="gallery">' +
-        '<div class="gallery__main"><img id="pdpImg" alt="' + esc(p.name) + '"></div>' +
+        '<div class="gallery__main"><img id="pdpImg" alt="' + esc(p.name) + '" width="1000" height="1000">' +
+          (photos.length > 1 ? '<div class="gallery__dots" id="dots">' + photos.map(function (_, i) {
+            return '<span class="dot' + (i === 0 ? ' is-on' : '') + '"></span>';
+          }).join('') + '</div>' : '') +
+        '</div>' +
         (photos.length > 1 ? '<div class="gallery__thumbs" id="thumbs"></div>' : '') +
       '</div>' +
       '<div class="pdp__info">' +
-        '<p class="crumbs" style="padding:0 0 10px"><a href="index.html#products">' + esc(window.LaBelle.catLabel(p.cat)) + '</a></p>' +
+        '<p class="pdp__cat">' + esc(catLabel(p.cat)) + '</p>' +
         '<h1 class="pdp__title">' + esc(p.name) + '</h1>' +
-        '<div class="pdp__price' + (p.price == null ? ' pdp__price--ask' : '') + '">' + (p.price == null ? 'السعر عند الطلب · <a id="priceAsk" target="_blank" rel="noopener">اسأل عنه على واتساب</a>' : money(p.price)) + '</div>' +
+        '<div class="pdp__price' + (p.price == null ? ' pdp__price--ask' : '') + '">' +
+          (p.price == null ? 'السعر عند الطلب · <a id="priceAsk" target="_blank" rel="noopener">اسأل عنه على واتساب</a>' : money(p.price)) +
+        '</div>' +
         '<p class="pdp__desc">' + esc(p.desc) + '</p>' +
-        '<hr class="rule">' +
         opts.map(function (o, oi) {
           return '<div class="opt" data-opt="' + oi + '">' +
             '<div class="opt__label">' + esc(o.label) + '</div>' +
@@ -302,10 +351,9 @@
           '<button class="btn btn--gold" id="addBtn">ضيف للسلة</button>' +
           '<a class="btn btn--ghost" id="askBtn" target="_blank" rel="noopener">اسأل على واتساب</a>' +
         '</div>' +
-        '<div class="pdp__meta">' +
-          '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>التوصيل والدفع بيتفقوا عليه على واتساب.</span></div>' +
-          '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg><span>منتج أصلي من مجموعة La Belle.</span></div>' +
-        '</div>' +
+        '<div class="pdp__meta">' + metaRows.map(function (m) {
+          return '<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="' + m[0] + '"/></svg><span>' + m[1] + '</span></div>';
+        }).join('') + '</div>' +
       '</div>';
 
     // photos
@@ -316,13 +364,15 @@
       photos.forEach(function (ref, i) {
         const b = document.createElement('button');
         b.className = 'gallery__thumb' + (i === 0 ? ' is-active' : '');
+        b.type = 'button';
         thumbs.appendChild(b);
         Store.resolvePhoto(ref).then(function (src) {
-          if (src) b.innerHTML = '<img src="' + src + '" alt="صورة ' + (i + 1) + '">';
+          if (src) b.innerHTML = '<img src="' + src + '" alt="' + esc(p.name) + ' — صورة ' + (i + 1) + '" width="64" height="64">';
         });
         b.addEventListener('click', function () {
           Store.resolvePhoto(ref).then(function (src) { if (src) main.src = src; });
           $$('.gallery__thumb', thumbs).forEach(function (x) { x.classList.toggle('is-active', x === b); });
+          $$('.gallery__dots .dot').forEach(function (d, di) { d.classList.toggle('is-on', di === i); });
         });
       });
     }
@@ -340,10 +390,16 @@
 
     // quantity
     const qVal = $('#qVal');
-    $('#qMinus').addEventListener('click', function () { qty = Math.max(1, qty - 1); qVal.textContent = qty; });
-    $('#qPlus').addEventListener('click', function () { qty += 1; qVal.textContent = qty; });
+    const qMinus = $('#qMinus');
+    function paintQty() {
+      qVal.textContent = qty;
+      qMinus.disabled = qty <= 1;
+    }
+    qMinus.addEventListener('click', function () { if (qty <= 1) return; qty -= 1; paintQty(); });
+    $('#qPlus').addEventListener('click', function () { qty += 1; paintQty(); });
+    paintQty();
 
-    $('#addBtn').addEventListener('click', function () {
+    function add() {
       const missing = opts.filter(function (o) { return !chosen[o.label]; });
       if (missing.length) { toast('اختار ' + missing[0].label + ' الأول'); return; }
       addToCart({
@@ -355,14 +411,53 @@
         qty: qty
       });
       openCart();
-    });
+    }
 
-    const ask = $('#askBtn');
+    $('#addBtn').addEventListener('click', add);
+
     const askMsg = 'مرحبًا La Belle 🌿\nعندي سؤال على: ' + p.name + '\n' + location.href.split('?')[0] + '?id=' + encodeURIComponent(p.id);
     const askUrl = 'https://wa.me/' + CFG.whatsapp + '?text=' + encodeURIComponent(askMsg);
-    ask.href = askUrl;
+    $('#askBtn').href = askUrl;
     const priceAsk = $('#priceAsk');
     if (priceAsk) priceAsk.href = askUrl;
+    const fab = $('#fabWa');
+    if (fab) fab.href = askUrl;
+
+    // sticky buy bar (phones): price + add, shown once the main button scrolls away
+    const bar = $('#buybar');
+    const barPrice = $('#buybarPrice');
+    const barAdd = $('#buybarAdd');
+    if (bar && barPrice && barAdd) {
+      barPrice.innerHTML = (p.price == null ? 'السعر عند الطلب' : money(p.price)) + '<small>' + esc(p.name) + '</small>';
+      barAdd.addEventListener('click', add);
+      const btn = $('#addBtn');
+      if ('IntersectionObserver' in window) {
+        const io2 = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            bar.classList.toggle('is-on', !en.isIntersecting && en.boundingClientRect.top < 0);
+            const f = $('#fabWa');
+            if (f) f.classList.toggle('is-hidden', bar.classList.contains('is-on'));
+          });
+        }, { threshold: 0 });
+        io2.observe(btn);
+      }
+    }
+
+    paintRelated(p);
+  }
+
+  function paintRelated(current) {
+    const box = $('#related');
+    const rail = $('#relatedRail');
+    if (!box || !rail || !all.length) return;
+    const same = all.filter(function (x) { return x.id !== current.id && x.cat === current.cat; });
+    const rest = all.filter(function (x) { return x.id !== current.id && x.cat !== current.cat; });
+    const list = same.concat(rest).slice(0, 6);
+    if (!list.length) return;
+    Promise.all(list.map(function (p) { return Store.photoOf(p); })).then(function (thumbs) {
+      rail.innerHTML = list.map(function (p, i) { return cardHtml(p, thumbs[i], false); }).join('');
+      box.hidden = false;
+    });
   }
 
   /* ---------- boot ---------- */
@@ -373,8 +468,19 @@
     if (wa) wa.href = 'https://wa.me/' + CFG.whatsapp;
 
     bindCart();
+    bindQuickAdd();
     paintCart();
     if (location.hash === '#cart') openCart();
+
+    // header over the hero turns solid once the page scrolls
+    const head = $('#siteHead');
+    if (head && head.classList.contains('site-head--over')) {
+      const onScroll = function () { head.classList.toggle('is-solid', window.scrollY > 60); };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+    const fab = $('#fabWa');
+    if (fab && !fab.getAttribute('href')) fab.href = 'https://wa.me/' + CFG.whatsapp;
 
     const pdpRoot = $('#pdp');
     const grid = $('#grid');
