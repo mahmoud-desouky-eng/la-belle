@@ -402,6 +402,16 @@ h1, h2, h3, .display {
 .card__price--ask { font-size: 16px; color: var(--ink); font-weight: 700; }
 .card__price--ask::after { content: ""; display: block; width: 26px; height: 2px; margin-top: 3px; background: var(--gold-2); border-radius: 2px; }
 .card__specs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; min-height: 21px; }
+.card__short {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 6px 0 0;
+  height: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .spec {
   font-size: 10.5px;
   line-height: 1;
