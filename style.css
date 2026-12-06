@@ -447,7 +447,7 @@ body.has-tabbar { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   position: fixed;
   inset-inline: 0;
   bottom: 0;
-  z-index: 58;
+  z-index: 75;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   align-items: end;
@@ -960,3 +960,5 @@ body.has-tabbar .buybar { bottom: calc(100px + env(safe-area-inset-bottom)); }
 .fact svg { width: 24px; height: 24px; color: var(--gold); flex: 0 0 auto; margin-top: 2px; }
 .fact strong { display: block; font-size: 15px; margin-bottom: 4px; color: var(--ink); }
 .fact p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-2); }
+
+body.has-tabbar .cart { inset-block-end: calc(100px + env(safe-area-inset-bottom)); }
