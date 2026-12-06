@@ -374,6 +374,7 @@
           '<h3 class="card__name">' + esc(p.name) + '</h3>' +
           priceHtml(p) +
           specRow +
+          '<p class="card__short">' + esc(shortOf(p)) + '</p>' +
         '</a>' +
       '</article>';
   }
