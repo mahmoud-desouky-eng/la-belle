@@ -326,6 +326,8 @@
       cat: $('#fCat').value,
       price: price,
       desc: $('#fDesc').value.trim(),
+      short: (editing && editing.short) || '',
+      specs: (editing && Array.isArray(editing.specs)) ? editing.specs : [],
       options: cleanOpts,
       photos: photos,
       visible: $('#fVisible').value === 'yes',
