@@ -415,6 +415,9 @@
   function plusSvg() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   }
+  function playSvg() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  }
   function binSvg() {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>';
   }
@@ -451,7 +454,8 @@
         '<div class="card__media">' +
           '<a class="card__pic" href="product.html?id=' + encodeURIComponent(p.id) + '" aria-label="' + esc(p.name) + '">' + img + '</a>' +
           '<button class="card__wish" type="button" data-wish="' + esc(p.id) + '" aria-pressed="false" aria-label="حطها في المفضلة">' + heartSvg(false) + '</button>' +
-          (videoOf(p) ? '<video class="card__video" muted loop playsinline preload="none" data-src="' + esc(videoOf(p).src) + '" aria-hidden="true" tabindex="-1"></video>' : '') +
+          (videoOf(p) ? '<video class="card__video" muted loop playsinline preload="none" data-src="' + esc(videoOf(p).src) + '" aria-hidden="true" tabindex="-1"></video>' +
+            '<button class="card__play" type="button" aria-label="شغّل فيديو ' + esc(p.name) + '">' + playSvg() + '</button>' : '') +
           ctl +
         '</div>' +
         dots +
@@ -472,21 +476,43 @@
   function pauseAllCardVideos(except) {
     cardVideos.forEach(function (v) { if (v !== except && !v.paused) v.pause(); });
   }
+  function cardPlayBtn(v) {
+    const media = v ? v.parentElement : null;
+    return media ? media.querySelector('.card__play') : null;
+  }
+  function markBlocked(v) {
+    const btn = cardPlayBtn(v);
+    if (btn) btn.classList.add('is-on');
+  }
+  function clearBlocked(v) {
+    const btn = cardPlayBtn(v);
+    if (btn) btn.classList.remove('is-on');
+  }
   function playCardVideo(v) {
     if (!v) return;
     if (!v.getAttribute('src')) v.setAttribute('src', v.getAttribute('data-src'));
     const running = cardVideos.filter(function (x) { return !x.paused; });
     if (running.length >= 4) { running[0].pause(); }
     const pr = v.play();
-    if (pr && pr.catch) pr.catch(function () {});
+    if (pr && pr.catch) pr.catch(function () { markBlocked(v); });
+    // if the clip still has not started a moment later, offer the play control
+    setTimeout(function () { if (v.paused) markBlocked(v); }, 1800);
   }
   function wireCardVideos(root) {
     if (cardVidIO) { cardVidIO.disconnect(); cardVidIO = null; }
     cardVideos = $$('.card__video', root);
     if (!cardVideos.length) return;
     cardVideos.forEach(function (v) {
-      v.addEventListener('playing', function () { v.classList.add('is-on'); });
+      v.addEventListener('playing', function () { v.classList.add('is-on'); clearBlocked(v); });
       v.addEventListener('pause', function () { v.classList.remove('is-on'); });
+      const btn = cardPlayBtn(v);
+      if (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          playCardVideo(v);
+        });
+      }
     });
     if (!('IntersectionObserver' in window)) return;
     cardVidIO = new IntersectionObserver(function (entries) {
@@ -580,7 +606,8 @@
     root.innerHTML = '' +
       '<div class="gallery">' +
         '<div class="gallery__main" id="galMain" data-slide="' + (vid ? 'video' : 'photo') + '">' +
-          (vid ? '<video id="pdpVideo" class="gallery__video" muted loop playsinline autoplay preload="metadata" poster="' + esc(vid.poster) + '" width="720" height="900"><source src="' + esc(vid.src) + '" type="video/mp4"></video>' : '') +
+          (vid ? '<video id="pdpVideo" class="gallery__video" muted loop playsinline autoplay preload="metadata" poster="' + esc(vid.poster) + '" width="720" height="900"><source src="' + esc(vid.src) + '" type="video/mp4"></video>' +
+            '<button class="pdp__play" id="pdpPlay" type="button" aria-label="شغّل فيديو ' + esc(p.name) + '">' + playSvg() + '</button>' : '') +
           '<img id="pdpImg" alt="' + esc(p.name) + '" width="1000" height="1000">' +
           (slideN > 1 ? '<div class="gallery__dots" id="dots">' + Array.apply(null, Array(slideN)).map(function (_, i) {
             return '<span class="dot' + (i === 0 ? ' is-on' : '') + '"></span>';
@@ -665,6 +692,21 @@
     }
 
     if (pdpVideo) {
+      const pdpPlay = $('#pdpPlay');
+      const blockPdp = function () { if (pdpPlay) pdpPlay.classList.add('is-on'); };
+      const clearPdp = function () { if (pdpPlay) pdpPlay.classList.remove('is-on'); };
+      pdpVideo.addEventListener('playing', clearPdp);
+      const kick = pdpVideo.play();
+      if (kick && kick.catch) kick.catch(blockPdp);
+      setTimeout(function () { if (pdpVideo.paused) blockPdp(); }, 1800);
+      if (pdpPlay) {
+        pdpPlay.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const r = pdpVideo.play();
+          if (r && r.catch) r.catch(blockPdp);
+        });
+      }
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (ents) {
           ents.forEach(function (en) {
